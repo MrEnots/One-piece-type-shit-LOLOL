@@ -75,18 +75,34 @@ progress::-moz-progress-bar{background:var(--rust)}
 .winner img{width:100%;aspect-ratio:1;border-radius:4px;border:1px solid var(--line)}
 .winner h2{font-size:clamp(1.6rem,5vw,3.35rem)}
 .score{display:inline-block;font-weight:700;color:var(--rust);margin-top:8px}
-.winner p:last-child{margin:10px 0 0;color:var(--muted);line-height:1.5}
+.winner > div > p:last-child{margin:10px 0 0;color:var(--muted);line-height:1.5}
 .results-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .results-head h2{font-size:clamp(1.8rem,5vw,2.65rem)}
 .explanation{color:var(--muted);line-height:1.5}
 .ranking{padding:0;list-style:none;border-top:1px solid var(--line)}
-.rank-row{display:grid;grid-template-columns:3ch 42px minmax(0,1fr) 5ch;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.rank-item{border-bottom:1px solid var(--line)}
+.rank-row{display:grid;grid-template-columns:3ch 42px minmax(0,1fr) max-content 10px;gap:clamp(5px,2vw,10px);align-items:center;padding:8px 4px}
+.rank-row,.winner-toggle{cursor:pointer;list-style:none}
+.rank-row::-webkit-details-marker,.winner-toggle::-webkit-details-marker{display:none}
+.rank-row:hover,.rank-item details[open]>.rank-row{background:#eee7d3}
+.rank-row::after,.winner-toggle::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:4px}
+details[open]>.rank-row::after,details[open]>.winner-toggle::after{transform:rotate(225deg);margin-bottom:0}
 .rank-row img{width:42px;height:42px;border-radius:3px}
 .rank-row strong,.rank-num{font-variant-numeric:tabular-nums}
 .rank-num{color:var(--muted);text-align:right;font-size:.84rem}
 .rank-row>strong{text-align:right}
 .bar{height:4px;background:#e0d6b8;border-radius:4px;margin-top:4px;display:block;overflow:hidden}
 .bar i{display:block;height:100%;background:#527f6c}
+.winner-comparison{grid-column:1/-1;margin-top:-8px}
+.winner-toggle{display:flex;align-items:center;gap:12px;width:fit-content;min-height:44px;font-weight:700}
+.comparison{padding:12px 14px;margin:0 0 10px;background:#fbf7eb;border:1px solid var(--line);border-radius:4px}
+.comparison-group+.comparison-group{margin-top:16px}
+.comparison-group h3{font-size:1.05rem;margin:0 0 6px}
+.comparison-group ul{list-style:none;padding:0;margin:0}
+.comparison-trait{padding:6px 0;border-top:1px solid var(--line)}
+.comparison-values{display:grid;grid-template-columns:1fr 1fr;gap:10px;color:var(--muted);font-size:.86rem}
+.comparison-heading{display:grid;grid-template-columns:1fr 1fr;gap:10px;color:var(--muted);font-size:.78rem;font-weight:700;margin-bottom:12px}
+.comparison-empty{font-size:.86rem;color:var(--muted)}
 footer{max-width:1100px;margin:auto;padding:20px 24px 28px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;text-align:center;line-height:1.7}
 [hidden]{display:none!important}
 @media(max-width:760px){.hero-grid{grid-template-columns:1fr;gap:10px;padding-top:53px;padding-bottom:22px;min-height:0}.hero h1{max-width:570px}.collage{height:auto;aspect-ratio:1.22;max-width:390px}.hero p.lede{margin:18px 0 22px}.hero-grid .meta{margin-top:19px}.winner .eyebrow{margin-bottom:7px}}
@@ -114,7 +130,7 @@ footer{max-width:1100px;margin:auto;padding:20px 24px 28px;border-top:1px solid 
 <div id="report" hidden>
 <article id="winner" class="winner" aria-labelledby="winner-name"></article>
 <div class="results-head"><h2>All 100 matches</h2><button id="retake" class="btn secondary">Retake quiz</button></div>
-<p class="explanation">Ranked by how closely your answers match each character’s personality. Each percentage is a separate compatibility score.</p>
+<p class="explanation">Each percentage is a separate compatibility score. Tap any character to compare your traits.</p>
 <ol class="ranking" id="ranking"></ol>
 </div>
 </section>
@@ -254,7 +270,18 @@ const questions = [
   ["You have two hours to kill on a new island.", "Dig into its history and figure out how it works.", "Visit a local landmark and ask around about its story.", "Wander until something catches my eye, then look into it.", "Find something exciting to do right now."],
   ["A weird problem has a solution that seems to work.", "Use it and keep moving.", "Use it now and make a note to investigate later.", "Do a quick test to see when it stops working.", "Figure out why it works, then see if I can improve it."]
 ];
-// Scales: risk, planning, empathy, sociability, power, defiance, leadership, expression, curiosity.
+// Labels run from 1 to 5 in the same order as each character's profile.
+const traitScales = [
+  ['Risk-taking', 'Very cautious', 'Cautious', 'Takes calculated risks', 'Bold', 'Thrives on risk'],
+  ['Planning', 'Improvises freely', 'Mostly improvises', 'Plans loosely', 'Plans ahead', 'Plans in detail'],
+  ['Helping others', 'Puts own needs first', 'Helps when convenient', 'Weighs the cost', 'Makes time to help', 'Goes out of the way to help'],
+  ['Social energy', 'Prefers solitude', 'Keeps a small circle', 'Enjoys a mix', 'Seeks company', 'Brings people together'],
+  ['Freedom and influence', 'Values freedom most', 'Leans toward freedom', 'Values both', 'Leans toward influence', 'Seeks to call the shots'],
+  ['Approach to rules', 'Follows procedure', 'Works within the rules', 'Questions rules selectively', 'Challenges rules', 'Breaks away readily'],
+  ['Group role', 'Works independently', 'Supports the group', 'Steps up as needed', 'Often takes the lead', 'Naturally takes charge'],
+  ['Expressiveness', 'Very private', 'Understated', 'Opens up selectively', 'Openly expressive', 'Dramatic'],
+  ['Curiosity', 'Goes with first impressions', 'Keeps it practical', 'Explores what stands out', 'Asks follow-up questions', 'Digs into how things work']
+];
 const firstAnswerIsHigh = [true,false,false, true,false,false, false,true,true,
   false,true,false, false,true,false, true,false,true, false,true,false,
   true,false,false, false,true,false];
@@ -349,18 +376,22 @@ function startQuiz() {
   show(quiz, 'question');
 }
 
-function calculateRanking() {
-  const totals = Array(9).fill(0);
+function getPlayerPoints() {
+  const totals = Array(traitScales.length).fill(0);
   responses.forEach((choice, index) => {
     const points = firstAnswerIsHigh[index] ? 3 - choice : choice;
     totals[Math.floor(index / 3)] += points;
   });
+  return totals.map((total) => total * 4);
+}
+
+function calculateRanking(playerPoints) {
   return roster.map((character) => {
     // Store the raw integer distance so sorting never depends on percentage rounding.
     const distance = character.traits.reduce((sum, trait, index) => (
-      sum + Math.abs(totals[index] * 4 - (trait - 1) * 9)
+      sum + Math.abs(playerPoints[index] - (trait - 1) * 9)
     ), 0);
-    const percent = (1 - distance / (totals.length * 36)) * 100;
+    const percent = (1 - distance / (playerPoints.length * 36)) * 100;
     return { character, distance, percent };
   }).sort((a, b) => a.distance - b.distance || a.character.order - b.character.order);
 }
@@ -369,7 +400,47 @@ function formatPercent(percent) {
   return `${percent.toFixed(1)}%`;
 }
 
-function renderReport() {
+function makeComparison(toggle, character, playerPoints, className) {
+  const disclosure = element('details', className);
+  disclosure.append(toggle);
+  disclosure.addEventListener('toggle', () => {
+    if (!disclosure.open || disclosure.children.length > 1) return;
+    const panel = element('div', 'comparison');
+    const columns = element('div', 'comparison-heading');
+    columns.append(element('span', '', 'Your answers'), element('span', '', character.name));
+    panel.append(columns);
+    const aligned = [];
+    const different = [];
+    traitScales.forEach(([name, ...labels], index) => {
+      const person = playerPoints[index];
+      const level = character.traits[index];
+      const row = element('li', 'comparison-trait');
+      const values = element('div', 'comparison-values');
+      values.append(element('span', '', labels[Math.round(person / 9)]),
+        element('span', '', labels[level - 1]));
+      row.append(element('strong', '', name), values);
+      // Nine points represent one step on the five-point trait scale.
+      const group = Math.abs(person - (level - 1) * 9) <= 9 ? aligned : different;
+      group.push(row);
+    });
+    for (const [heading, rows] of [['Where you line up', aligned], ['Where you differ', different]]) {
+      const group = element('div', 'comparison-group');
+      group.append(element('h3', '', heading));
+      if (rows.length) {
+        const list = element('ul');
+        list.append(...rows);
+        group.append(list);
+      } else {
+        group.append(element('p', 'comparison-empty', 'No traits in this group.'));
+      }
+      panel.append(group);
+    }
+    disclosure.append(panel);
+  });
+  return disclosure;
+}
+
+function renderReport(playerPoints) {
   const { character, percent } = currentRanking[0];
   const details = element('div');
   const name = element('h2', '', character.name);
@@ -378,18 +449,22 @@ function renderReport() {
   const summary = character.bio || 'Your answers were closest to this character’s personality profile.';
   details.append(element('p', 'eyebrow', 'Closest match'), name,
     element('strong', 'score', `${formatPercent(percent)} match`), element('p', '', summary));
-  byId('winner').replaceChildren(portrait(character), details);
+  const winnerToggle = element('summary', 'winner-toggle', 'Compare your traits');
+  byId('winner').replaceChildren(portrait(character), details,
+    makeComparison(winnerToggle, character, playerPoints, 'winner-comparison'));
   const rows = currentRanking.map(({ character, percent }, index) => {
-    const item = element('li', 'rank-row');
-    const label = element('div', '', character.name);
+    const item = element('li', 'rank-item');
+    const toggle = element('summary', 'rank-row');
+    const label = element('span', '', character.name);
     const bar = element('span', 'bar');
     bar.setAttribute('aria-hidden', 'true');
     const fill = element('i');
     fill.style.width = `${percent}%`;
     bar.append(fill);
     label.append(bar);
-    item.append(element('span', 'rank-num', String(index + 1)), portrait(character, { thumbnail: true, lazy: true }),
+    toggle.append(element('span', 'rank-num', String(index + 1)), portrait(character, { thumbnail: true, lazy: true }),
       label, element('strong', '', formatPercent(percent)));
+    item.append(makeComparison(toggle, character, playerPoints));
     return item;
   });
   byId('ranking').replaceChildren(...rows);
@@ -419,8 +494,9 @@ function settleReel() {
 }
 
 function revealMatch() {
-  currentRanking = calculateRanking();
-  renderReport();
+  const playerPoints = getPlayerPoints();
+  currentRanking = calculateRanking(playerPoints);
+  renderReport(playerPoints);
   report.hidden = true;
   byId('spinning').hidden = false;
   const tiles = roster.map(makeTile);
