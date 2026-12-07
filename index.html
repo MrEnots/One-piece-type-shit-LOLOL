@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102f2a">
+<title>Grand Line Personality Quiz</title>
+<meta name="description" content="Find your One Piece character match with 27 questions and a roster of 100 pre-Elbaph characters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://onepiecewt100-2026.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,700;9..144,850;9..144,900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#102f2a;--green:#184338;--paper:#f7f1de;--muted:#4e6054;--line:#cec7ae;--gold:#edb854;--rust:#a43e2a;--display:Fraunces,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px 'DM Sans',system-ui,sans-serif}
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:default;opacity:.42}
+a{color:inherit}
+:focus-visible{outline:3px solid #ab502c;outline-offset:5px}
+header{background:var(--ink);color:var(--paper);border-bottom:1px solid #567264}
+.top{max-width:1240px;margin:auto;padding:18px clamp(20px,5vw,70px);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;font-weight:700}
+.compass{display:grid;place-items:center;width:30px;height:30px;border:1px solid #dcb25e;color:#f3ca76;border-radius:50%;font-size:20px}
+.tag,.eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.16em;font-weight:700}
+.tag{color:#ded6bd}
+.eyebrow{color:var(--rust);margin:0 0 14px}
+h1,h2,h3{font-family:var(--display);font-weight:850;line-height:1.02;margin:0;text-wrap:balance}
+.hero{background:radial-gradient(ellipse at 75% 48%,#255647,var(--ink) 64%);color:var(--paper);overflow:hidden;position:relative}
+.hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-radial-gradient(ellipse at 72% 50%,transparent 0 58px,#f6d18b15 59px 60px,transparent 61px 97px)}
+.hero-grid{position:relative;max-width:1240px;margin:auto;min-height:625px;display:grid;grid-template-columns:1.07fr 1fr;align-items:center;gap:36px;padding:64px clamp(20px,5vw,70px) 77px}
+.hero .eyebrow{color:#f4cd7a}
+.hero h1{font-size:clamp(3.35rem,7.1vw,6.8rem);letter-spacing:-.061em}
+.hero h1 span{color:#f3bd59}
+.hero p.lede{max-width:390px;font-size:1.12rem;line-height:1.6;color:#e3dfcd;margin:24px 0 29px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:13px 23px;min-height:48px;border:1px solid transparent;border-radius:4px;font-weight:700}
+.primary{background:var(--gold);color:var(--ink);box-shadow:0 3px 0 #996c2c}
+.primary:hover:enabled{background:#f8c971}
+.secondary{color:var(--ink);background:transparent;border-color:var(--line)}
+.secondary:hover:enabled,.answer:hover{background:#fffaf0}
+.meta{display:flex;gap:22px;margin-top:24px;color:#dddaca;font-size:.87rem}
+.collage{height:440px;position:relative;max-width:500px;width:100%;margin:auto;isolation:isolate}
+.collage:before,.collage:after{content:"";position:absolute;z-index:-1;border:1px solid #f3ca7663;border-radius:50%;width:82%;aspect-ratio:1;left:9%;top:8%}
+.collage:after{width:70%;left:15%;top:15%;border-style:dashed}
+.poster{position:absolute;width:43%;padding:12px 12px 9px;background:#e8d4a4;color:var(--ink);text-align:center;box-shadow:0 16px 28px #071b17a0;border:1px solid #f9e8b8;overflow:hidden}
+.poster img{display:block;width:100%;aspect-ratio:.92;object-fit:cover;border:1px solid #785e3866;background:#c7af7a}
+.poster strong{display:block;font:850 clamp(.8rem,2vw,1.21rem) var(--display);margin-top:5px}
+.poster span{font-size:.62rem;letter-spacing:.15em;font-weight:700;display:block;margin-bottom:6px}
+.poster:nth-child(1){left:4%;top:23%;transform:rotate(-13deg)}
+.poster:nth-child(2){right:3%;top:23%;transform:rotate(13deg)}
+.poster:nth-child(3){width:50%;left:25%;top:11%;transform:rotate(-2deg)}
+.shell{width:min(760px,calc(100% - 36px));margin:0 auto;padding:clamp(34px,7vw,76px) 0}
+.shell h1,.shell h2{font-size:clamp(2.05rem,6vw,3.7rem);letter-spacing:-.035em}
+.progress-label{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.87rem;margin-bottom:8px}
+progress{display:block;width:100%;height:8px;appearance:none;border:0;border-radius:8px;background:#ded6bb;overflow:hidden}
+progress::-webkit-progress-bar{background:#ded6bb}
+progress::-webkit-progress-value{background:var(--rust)}
+progress::-moz-progress-bar{background:var(--rust)}
+.question-card{margin-top:24px;padding:clamp(20px,5vw,40px);border:1px solid var(--line);background:#fbf7eb;box-shadow:0 10px 35px #4339180d;border-radius:6px}
+.answer-list{display:grid;gap:10px;margin:24px 0 27px}
+.answer{display:flex;align-items:center;gap:13px;text-align:left;width:100%;background:var(--paper);color:var(--ink);padding:13px;border:1px solid var(--line);border-radius:4px;min-height:50px}
+.answer b{flex:0 0 25px;height:25px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;font-size:.75rem}
+.answer[aria-pressed=true]{border-color:#3b705d;background:#dce9dd;box-shadow:inset 0 0 0 1px #3b705d}
+.actions{display:flex;justify-content:space-between;gap:12px}
+.center{text-align:center}
+.reel-window{--tile:clamp(88px,24vw,142px);position:relative;overflow:hidden;background:var(--ink);border:3px solid #be9451;border-radius:6px;margin:27px 0 19px;padding:18px 0;box-shadow:0 12px 32px #382a1730;isolation:isolate}
+.reel-window:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b211de8,transparent 34%,transparent 66%,#0b211de8);pointer-events:none}
+.pointer{position:absolute;left:50%;top:0;transform:translateX(-50%);border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid var(--gold);z-index:2}
+.reel{display:flex;width:max-content;will-change:transform}
+.tile{width:var(--tile);flex:none;padding:0 4px;text-align:center;color:white;font-size:.75rem}
+.tile .portrait{width:100%;aspect-ratio:1;display:block;margin-bottom:6px;border:1px solid #b89a62}
+.tile small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.portrait{object-fit:cover;background:#dccc9e}
+.winner{display:grid;grid-template-columns:minmax(115px,200px) 1fr;gap:clamp(14px,4vw,31px);align-items:center;text-align:left;padding:clamp(14px,4vw,28px);background:#fbf7eb;border:1px solid var(--line);border-radius:6px;margin:26px 0 44px}
+.winner img{width:100%;aspect-ratio:1;border-radius:4px;border:1px solid var(--line)}
+.winner h2{font-size:clamp(1.6rem,5vw,3.35rem)}
+.score{display:inline-block;font-weight:700;color:var(--rust);margin-top:8px}
+.winner p:last-child{margin:10px 0 0;color:var(--muted);line-height:1.5}
+.results-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.results-head h2{font-size:clamp(1.8rem,5vw,2.65rem)}
+.explanation{color:var(--muted);line-height:1.5}
+.ranking{padding:0;list-style:none;border-top:1px solid var(--line)}
+.rank-row{display:grid;grid-template-columns:3ch 42px minmax(0,1fr) 5ch;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.rank-row img{width:42px;height:42px;border-radius:3px}
+.rank-row strong,.rank-num{font-variant-numeric:tabular-nums}
+.rank-num{color:var(--muted);text-align:right;font-size:.84rem}
+.rank-row>strong{text-align:right}
+.bar{height:4px;background:#e0d6b8;border-radius:4px;margin-top:4px;display:block;overflow:hidden}
+.bar i{display:block;height:100%;background:#527f6c}
+footer{max-width:1100px;margin:auto;padding:20px 24px 28px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;text-align:center;line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:760px){.hero-grid{grid-template-columns:1fr;gap:10px;padding-top:53px;padding-bottom:22px;min-height:0}.hero h1{max-width:570px}.collage{height:auto;aspect-ratio:1.22;max-width:390px}.hero p.lede{margin:18px 0 22px}.hero-grid .meta{margin-top:19px}.winner .eyebrow{margin-bottom:7px}}
+@media(max-width:370px){.tag{display:none}.winner{grid-template-columns:1fr}.winner img{max-width:150px}}
+</style>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="./"><span class="compass" aria-hidden="true">✦</span> Grand Line Quiz</a><span class="tag">Pre-Elbaph roster</span></div></header>
+<main>
+<section id="home">
+<div class="hero"><div class="hero-grid">
+<div><p class="eyebrow">One Piece personality quiz</p><h1>What pirate<br> <span>are you?</span></h1><p class="lede">Find your closest One Piece character match, then see how you scored against the rest of the roster.</p><button id="start" class="btn primary">Start the quiz <span aria-hidden="true">→</span></button><div class="meta"><span>27 questions</span><span>100 possible matches</span></div></div>
+<div class="collage" id="collage" aria-hidden="true"></div>
+</div></div>
+
+</section>
+<section id="quiz" class="shell" hidden>
+<div class="progress-label"><span id="progress-label">Question 1 of 27</span><span id="answered"></span></div><progress id="progress" max="27" value="0" aria-label="Quiz progress"></progress>
+<div class="question-card"><h1 id="question" tabindex="-1"></h1><div class="answer-list" id="answers" role="group" aria-labelledby="question"></div><div class="actions"><button class="btn secondary" id="back">Back</button><button class="btn primary" id="next" disabled>Next</button></div></div>
+</section>
+<section id="result" class="shell" hidden>
+<div class="center"><p class="eyebrow">Your Grand Line match</p><h1 id="result-title" tabindex="-1">The portrait reel</h1></div>
+<div class="reel-window" id="reel-window" aria-hidden="true"><span class="pointer"></span><div class="reel" id="reel"></div></div>
+<div class="center" id="spinning"><p role="status">Finding your closest match…</p><button id="skip" class="btn secondary">Skip animation</button></div>
+<div id="report" hidden>
+<article id="winner" class="winner" aria-labelledby="winner-name"></article>
+<div class="results-head"><h2>All 100 matches</h2><button id="retake" class="btn secondary">Retake quiz</button></div>
+<p class="explanation">Ranked by how closely your answers match each character’s personality. Each percentage is a separate compatibility score.</p>
+<ol class="ranking" id="ranking"></ol>
+</div>
+</section>
+</main>
+<footer>Unofficial One Piece fan quiz · <a href="https://onepiece13dock.com/matome101/">2021 worldwide poll results</a> · <a href="https://onepiecewt100-2026.com/en/characters/">Character portrait credits</a></footer>
+<script>
+// Roster order follows the 2021 worldwide poll after removing the two ships.
+// Profiles use nine 1–5 scales in the same order as the question groups.
+const rosterData = [
+  ["Monkey D. Luffy", 1, "515515554", "You chase freedom, trust your gut, and make people feel like they belong on your crew."],
+  ["Roronoa Zoro", 2, "435225312", "You keep your promises, put in the work, and let your actions speak for you."],
+  ["Nami", 3, "354333445", "You read the room fast, plan for trouble, and look after your people in practical ways."],
+  ["Sanji", 5, "445414453", "You show care by doing things for people, with a flair for making a scene."],
+  ["Trafalgar Law", 512, "254214415", "You stay guarded, think several moves ahead, and quietly go all in for your crew."],
+  ["Nico Robin", 7, "255214215", "You stay calm around chaos and want to understand the things everyone else overlooks."],
+  ["Boa Hancock", 551, "333353443", "You carry yourself with pride and reserve your softer side for the people who earn it."],
+  ["Carrot", 914, "525414255", "You bring curiosity, energy, and a willingness to jump into the unknown."],
+  ["Portgas D. Ace", 175, "425414454", "You meet danger head-on and refuse to abandon the people you love."],
+  ["Sabo", 654, "445415434", "You can work within a plan while refusing to accept rules you think are wrong."],
+  ["Yamato", 1348, "525515454", "You want to choose your own life and boldly show up for people doing the same."],
+  ["Shanks", 17, "355415534", "You bring people together and know when to stay easygoing and when to get serious."],
+  ["Donquixote Rosinante", 892, "345214224", "You hide a lot behind a quiet exterior and take real risks to protect someone vulnerable."],
+  ["Charlotte Katakuri", 1011, "354231413", "You hold yourself to high standards and take responsibility for the people depending on you."],
+  ["Usopp", 4, "254413455", "You see danger early, get creative under pressure, and show courage even when you feel scared."],
+  ["Tony Tony Chopper", 6, "255313255", "You want to help, learn quickly, and care deeply what your friends think."],
+  ["Crocodile", 172, "251355515", "You keep your cards close and prefer a long game you can control."],
+  ["Jinbe", 10, "255413413", "You act with patience and conviction, especially when your crew needs a steady voice."],
+  ["Marco", 440, "355413314", "You keep your cool and step up when other people need backup."],
+  ["Donquixote Doflamingo", 262, "451555555", "You naturally look for leverage and have a theatrical streak when you take charge."],
+  ["Nefertari Vivi", 13, "355412434", "You take responsibility for your community and look for a solution people can live with."],
+  ["Bon Clay", 170, "435515354", "You show up for friends with big feelings, bold energy, and fierce loyalty."],
+  ["Eustass Kid", 507, "511252525"],
+  ["Kozuki Oden", 1291, "515515555"],
+  ["Perona", 467, "323442534"],
+  ["Brook", 9, "445145535"],
+  ["Smoker", 121, "243142453"],
+  ["Franky", 8, "535155535"],
+  ["Gol D. Roger", 14, "525515555"],
+  ["Dracule Mihawk", 85, "151141351"],
+  ["Edward Newgate", 266, "455144451"],
+  ["Silvers Rayleigh", 525, "244145343"],
+  ["Buggy", 46, "512551535"],
+  ["Enel", 297, "212552425"],
+  ["Kuzan", 352, "144144241"],
+  ["Woop Slap", 26, "243321452"],
+  ["Tashigi", 123, "255131452"],
+  ["Vinsmoke Reiju", 943, "153245151"],
+  ["Bartolomeo", 830, "525152525"],
+  ["X Drake", 509, "153341251"],
+  ["Koby", 28, "355131451"],
+  ["Rob Lucci", 372, "151311351"],
+  ["Monkey D. Garp", 439, "425142514"],
+  ["Charlotte Pudding", 938, "343355134"],
+  ["Marshall D. Teach", 270, "441552425"],
+  ["Kikunojo", 1133, "255134351"],
+  ["Izou", 614, "254143352"],
+  ["Kozuki Hiyori", 1199, "255245251"],
+  ["Shirahoshi", 731, "255132133"],
+  ["Pell", 197, "255132351"],
+  ["Issho", 806, "255143351"],
+  ["Sakazuki", 589, "251321451"],
+  ["Tama", 1123, "455254134"],
+  ["Killer", 511, "155242351"],
+  ["Ulti", 1330, "515221525"],
+  ["Benn Beckman", 20, "253145351"],
+  ["Koala", 742, "455144452"],
+  ["Borsalino", 532, "141322241"],
+  ["Gaimon", 57, "245145153"],
+  ["Pedro", 932, "255144351"],
+  ["Monkey D. Dragon", 124, "155155451"],
+  ["Bepo", 514, "355233253"],
+  ["Kaido", 904, "412252424"],
+  ["Rockstar", 265, "334242343"],
+  ["Dr. Hiriluk", 166, "525155535"],
+  ["Rebecca", 824, "255233152"],
+  ["Paulie", 371, "324131453"],
+  ["Urouge", 510, "332144344"],
+  ["Namur", 605, "254132341"],
+  ["Senor Pink", 874, "245242352"],
+  ["Cavendish", 823, "522252534"],
+  ["Gecko Moria", 477, "322552433"],
+  ["Karoo", 137, "415131153"],
+  ["Monet", 787, "153345151"],
+  ["Kaku", 366, "254321342"],
+  ["Orlumbus", 822, "452332453"],
+  ["Emporio Ivankov", 583, "545155535"],
+  ["Morgans", 1006, "541555535"],
+  ["Bellemere", 106, "425143453"],
+  ["Basil Hawkins", 506, "151545241"],
+  ["Denjiro", 1156, "155545351"],
+  ["Gin", 81, "145242251"],
+  ["Jewelry Bonney", 505, "415255524"],
+  ["Charlotte Linlin", 947, "515252525"],
+  ["Marguerite", 537, "255132241"],
+  ["Wyper", 289, "215242453"],
+  ["Kung-Fu Dugong", 183, "415142524"],
+  ["Charlotte Mont-d'Or", 970, "352345352"],
+  ["Caesar Clown", 788, "321555534"],
+  ["Kin'emon", 796, "435143453"],
+  ["Zeff", 76, "245135453"],
+  ["Vista", 606, "344141352"],
+  ["Charlotte Perospero", 957, "352552433"],
+  ["Kawamatsu", 1248, "245134351"],
+  ["Pandaman", 80, "134254245"],
+  ["Bartholomew Kuma", 263, "155135151"],
+  ["Charlotte Cracker", 958, "252242453"],
+  ["Chouchou", 1165, "245131251"],
+  ["Nekomamushi", 927, "425144535"],
+  ["Baby 5", 802, "415233224"]
+];
+const questions = [
+  ["A friend invites you somewhere you’ve never been, with zero notice.", "I’m already halfway out the door.", "I need the details before I commit."],
+  ["You find an unexplored route on a map. What do you do?", "Save the shortcut for when I know it’s safe.", "Take it and see where it goes."],
+  ["A safe plan and a risky plan could both get you what you want.", "Pick the safe one. It’s reliable.", "Roll the dice for the bigger payoff."],
+  ["A long project is due in a month. How do you start?", "Make a schedule and get the first piece done.", "Wait for inspiration and work in a sprint."],
+  ["The plan falls apart halfway through.", "Improvise with whatever is around.", "Pause to figure out a new plan."],
+  ["You want to get really good at something.", "I practice when I feel like it.", "I build a routine and stick with it."],
+  ["A stranger asks for help while you’re in a hurry.", "Keep going. I need to handle my own business.", "Stop and help, even if it costs me time."],
+  ["A friend messes up and the group is angry.", "Hear them out and help them make it right.", "Let them handle the consequences themselves."],
+  ["You can only pick one mission.", "Rescue people who are in a tight spot.", "Secure the prize before someone else gets it."],
+  ["You walk into a room full of people you barely know.", "Hang back and let people come to me.", "Make the rounds and start conversations."],
+  ["Everyone is deciding what to do this weekend.", "I’m usually the one getting people together.", "I’m happy to do my own thing."],
+  ["How do you spend a free evening?", "Alone with something I enjoy.", "With friends, ideally somewhere lively."],
+  ["What makes a win feel best?", "I get to decide what I do next.", "I’ve gained the influence to call the shots."],
+  ["You get offered a high-ranking role with a lot of restrictions.", "Take it. I could make things happen from up there.", "Pass. I’d rather keep my independence."],
+  ["Two rewards are on the table. Which do you take?", "A life where nobody can tell me what to do.", "The power to build things my way."],
+  ["A rule makes no sense and everyone follows it anyway.", "I’ll challenge it, even if I stir things up.", "I’ll use the proper channels to change it."],
+  ["You disagree with someone in charge.", "Work within the system and make my case.", "Go around them if I have to."],
+  ["Your crew’s plan feels wrong to you.", "Break ranks and walk my own path.", "Stick with the group and talk it through."],
+  ["A group project has no clear leader.", "I’d rather take a role and do it well.", "I’ll make the call and get us moving."],
+  ["A decision needs making, and your friends are split.", "I’ll take responsibility for the final call.", "I’d rather advise whoever makes the call."],
+  ["What kind of compliment would mean more?", "“We knew we could count on you without even asking.”", "“You got everyone moving when we were stuck.”"],
+  ["When something upsets you, what do people see?", "It’s all over my face.", "Only the people closest to me can tell."],
+  ["You’re proud of something you pulled off.", "I keep it low-key.", "Everyone is hearing about it."],
+  ["What kind of humor feels most like you?", "Dry comments that barely register at first.", "Big reactions and committing hard to the joke."],
+  ["You’re trying to understand someone’s complicated story.", "I go with my first read of the situation.", "I listen for details that change the whole story."],
+  ["You have two hours to kill on a new island.", "Dig into its history and figure out how it works.", "Find something exciting to do right now."],
+  ["A weird problem has a solution that seems to work.", "Use it and keep moving.", "Figure out why it works, then see if I can improve it."]
+];
+// Scales: risk, planning, empathy, sociability, power, defiance, leadership, expression, curiosity.
+const firstAnswerIsHigh = [true,false,false, true,false,false, false,true,true,
+  false,true,false, false,true,false, true,false,true, false,true,false,
+  true,false,false, false,true,false];
+const roster = rosterData.map(([name,id,profile,bio], order) => ({
+  name, id, traits: Array.from(profile, Number), bio, order
+}));
+const byId = (id) => document.getElementById(id);
+const home = byId('home');
+const quiz = byId('quiz');
+const result = byId('result');
+const reel = byId('reel');
+const reelWindow = byId('reel-window');
+const report = byId('report');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const portraitHost = 'https://onepiecewt100-2026.com/assets/faces/';
+const responses = [];
+let questionIndex = 0;
+let reelAnimation = null;
+let winnerTile = null;
+let currentRanking = [];
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+function portrait(character, { thumbnail = false, lazy = false, alt = '' } = {}) {
+  const img = element('img', 'portrait');
+  const id = String(character.id).padStart(4, '0');
+  const full = portraitHost + id + '.png';
+  img.alt = alt;
+  img.decoding = 'async';
+  if (lazy) img.loading = 'lazy';
+  img.addEventListener('error', () => {
+    if (img.src !== full) img.src = full;
+  }, { once: true });
+  img.src = thumbnail ? portraitHost.replace('/faces/', '/faces-106x106/') + id + '.png' : full;
+  return img;
+}
+
+for (const character of [roster[1], roster[2], roster[0]]) {
+  const poster = element('div', 'poster');
+  poster.append(element('span', '', 'WANTED'), portrait(character), element('strong', '', character.name));
+  byId('collage').append(poster);
+}
+
+function show(section, heading) {
+  for (const screen of [home, quiz, result]) screen.hidden = screen !== section;
+  window.scrollTo(0, 0);
+  if (heading) byId(heading).focus({ preventScroll: true });
+}
+
+function renderQuestion({ focus = true } = {}) {
+  const [prompt, ...options] = questions[questionIndex];
+  byId('question').textContent = prompt;
+  byId('progress-label').textContent = `Question ${questionIndex + 1} of ${questions.length}`;
+  const count = responses.filter((response) => response !== undefined).length;
+  byId('answered').textContent = `${count} answered`;
+  byId('progress').value = count;
+  const choices = byId('answers');
+  choices.replaceChildren();
+  options.forEach((option, index) => {
+    const button = element('button', 'answer');
+    const letter = element('b', '', String.fromCharCode(65 + index));
+    letter.setAttribute('aria-hidden', 'true');
+    button.append(letter, element('span', '', option));
+    button.setAttribute('aria-pressed', String(responses[questionIndex] === index));
+    button.addEventListener('click', () => {
+      responses[questionIndex] = index;
+      byId('next').disabled = false;
+      Array.from(choices.children).forEach((choice, choiceIndex) => {
+        choice.setAttribute('aria-pressed', String(choiceIndex === index));
+      });
+      const answered = responses.filter((response) => response !== undefined).length;
+      byId('answered').textContent = `${answered} answered`;
+      byId('progress').value = answered;
+    });
+    choices.append(button);
+  });
+  byId('back').disabled = questionIndex === 0;
+  byId('next').disabled = responses[questionIndex] === undefined;
+  byId('next').textContent = questionIndex === questions.length - 1 ? 'Reveal my match' : 'Next →';
+  if (focus) byId('question').focus({ preventScroll: true });
+}
+
+function startQuiz() {
+  responses.length = 0;
+  questionIndex = 0;
+  renderQuestion({ focus: false });
+  show(quiz, 'question');
+}
+
+function calculateRanking() {
+  const totals = Array(9).fill(0);
+  responses.forEach((choice, index) => {
+    const high = (choice === 0) === firstAnswerIsHigh[index];
+    totals[Math.floor(index / 3)] += Number(high);
+  });
+  return roster.map((character) => {
+    // Store the raw integer distance so sorting never depends on percentage rounding.
+    const distance = character.traits.reduce((sum, trait, index) => (
+      sum + Math.abs(totals[index] * 4 - (trait - 1) * 3)
+    ), 0);
+    const percent = (1 - distance / (totals.length * 12)) * 100;
+    return { character, distance, percent };
+  }).sort((a, b) => a.distance - b.distance || a.character.order - b.character.order);
+}
+
+function formatPercent(percent) {
+  return `${percent.toFixed(1)}%`;
+}
+
+function renderReport() {
+  const { character, percent } = currentRanking[0];
+  const details = element('div');
+  const name = element('h2', '', character.name);
+  name.id = 'winner-name';
+  name.tabIndex = -1;
+  const summary = character.bio || 'Your answers were closest to this character’s personality profile.';
+  details.append(element('p', 'eyebrow', 'Closest match'), name,
+    element('strong', 'score', `${formatPercent(percent)} match`), element('p', '', summary));
+  byId('winner').replaceChildren(portrait(character), details);
+  const rows = currentRanking.map(({ character, percent }, index) => {
+    const item = element('li', 'rank-row');
+    const label = element('div', '', character.name);
+    const bar = element('span', 'bar');
+    bar.setAttribute('aria-hidden', 'true');
+    const fill = element('i');
+    fill.style.width = `${percent}%`;
+    bar.append(fill);
+    label.append(bar);
+    item.append(element('span', 'rank-num', String(index + 1)), portrait(character, { thumbnail: true, lazy: true }),
+      label, element('strong', '', formatPercent(percent)));
+    return item;
+  });
+  byId('ranking').replaceChildren(...rows);
+}
+
+function makeTile(character) {
+  const tile = element('div', 'tile');
+  tile.append(portrait(character, { thumbnail: true }), element('small', '', character.name));
+  return tile;
+}
+
+function centerTile(tile) {
+  const left = reelWindow.clientWidth / 2 - tile.offsetLeft - tile.offsetWidth / 2;
+  return `translateX(${left}px)`;
+}
+
+function settleReel() {
+  if (!winnerTile || !report.hidden) return;
+  if (reelAnimation) {
+    reelAnimation.cancel();
+    reelAnimation = null;
+  }
+  reel.style.transform = centerTile(winnerTile);
+  byId('spinning').hidden = true;
+  report.hidden = false;
+  byId('winner-name').focus({ preventScroll: true });
+}
+
+function revealMatch() {
+  currentRanking = calculateRanking();
+  renderReport();
+  report.hidden = true;
+  byId('spinning').hidden = false;
+  const tiles = roster.map(makeTile);
+  winnerTile = makeTile(currentRanking[0].character);
+  reel.replaceChildren(...tiles, winnerTile, ...roster.slice(0, 4).map(makeTile));
+  show(result, 'result-title');
+  reel.style.transform = centerTile(tiles[2]);
+  if (reducedMotion.matches || !reel.animate) {
+    settleReel();
+    return;
+  }
+  reelAnimation = reel.animate(
+    [{ transform: reel.style.transform }, { transform: centerTile(winnerTile) }],
+    { duration: 6200, easing: 'cubic-bezier(.12,.48,.15,1)', fill: 'forwards' }
+  );
+  reelAnimation.onfinish = settleReel;
+}
+
+byId('start').addEventListener('click', () => {
+  startQuiz();
+  // Warm the portrait cache while the player answers the quiz.
+  reel.replaceChildren(...roster.map(makeTile));
+});
+byId('retake').addEventListener('click', startQuiz);
+byId('skip').addEventListener('click', settleReel);
+byId('back').addEventListener('click', () => {
+  if (questionIndex > 0) {
+    questionIndex--;
+    renderQuestion();
+  }
+});
+byId('next').addEventListener('click', () => {
+  if (responses[questionIndex] === undefined) return;
+  if (questionIndex === questions.length - 1) {
+    revealMatch();
+    return;
+  }
+  questionIndex++;
+  renderQuestion();
+  window.scrollTo(0, 0);
+});
+window.addEventListener('resize', () => {
+  if (!result.hidden && winnerTile && !report.hidden) reel.style.transform = centerTile(winnerTile);
+});
+</script>
+</body>
+</html>
