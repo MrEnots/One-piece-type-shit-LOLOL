@@ -78,6 +78,10 @@ progress::-moz-progress-bar{background:var(--rust)}
 .winner > div > p:last-child{margin:10px 0 0;color:var(--muted);line-height:1.5}
 .results-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .results-head h2{font-size:clamp(1.8rem,5vw,2.65rem)}
+.result-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.share-link{display:block;width:100%;min-height:44px;border:1px solid var(--line);border-radius:4px;background:#fbf7eb;color:var(--ink);font:inherit;padding:8px;margin:8px 0}
+.share-status{color:var(--muted);font-size:.9rem;margin:8px 0}
+.share-status:empty{margin:0}
 .explanation{color:var(--muted);line-height:1.5}
 .ranking{padding:0;list-style:none;border-top:1px solid var(--line)}
 .rank-item{border-bottom:1px solid var(--line)}
@@ -124,13 +128,15 @@ footer{max-width:1100px;margin:auto;padding:20px 24px 28px;border-top:1px solid 
 <div class="question-card"><h1 id="question" tabindex="-1"></h1><div class="answer-list" id="answers" role="group" aria-labelledby="question"></div><div class="actions"><button class="btn secondary" id="back">Back</button><button class="btn primary" id="next" disabled>Next</button></div></div>
 </section>
 <section id="result" class="shell" hidden>
-<div class="center"><p class="eyebrow">Your Grand Line match</p><h1 id="result-title" tabindex="-1">The portrait reel</h1></div>
+<div class="center"><p class="eyebrow">Grand Line Quiz</p><h1 id="result-title" tabindex="-1">The portrait reel</h1></div>
 <div class="reel-window" id="reel-window" aria-hidden="true"><span class="pointer"></span><div class="reel" id="reel"></div></div>
 <div class="center" id="spinning"><p role="status">Finding your closest match…</p><button id="skip" class="btn secondary">Skip animation</button></div>
 <div id="report" hidden>
 <article id="winner" class="winner" aria-labelledby="winner-name"></article>
-<div class="results-head"><h2>All 100 matches</h2><button id="retake" class="btn secondary">Retake quiz</button></div>
-<p class="explanation">Each percentage is a separate compatibility score. Tap any character to compare your traits.</p>
+<div class="results-head"><h2>All 100 matches</h2><div class="result-actions"><button id="share" class="btn primary">Share results</button><button id="retake" class="btn secondary">Retake quiz</button></div></div>
+<p id="share-status" class="share-status" role="status"></p>
+<input id="share-link" class="share-link" aria-label="Results link" readonly hidden>
+<p class="explanation">Each percentage is a separate compatibility score. Tap any character to see the trait comparison.</p>
 <ol class="ranking" id="ranking"></ol>
 </div>
 </section>
@@ -302,6 +308,7 @@ let questionIndex = 0;
 let reelAnimation = null;
 let winnerTile = null;
 let currentRanking = [];
+let resultPoints = [];
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -370,6 +377,7 @@ function renderQuestion({ focus = true } = {}) {
 }
 
 function startQuiz() {
+  if (readSharedPoints()) history.replaceState(null, '', location.pathname + location.search);
   responses.length = 0;
   questionIndex = 0;
   renderQuestion({ focus: false });
@@ -400,14 +408,14 @@ function formatPercent(percent) {
   return `${percent.toFixed(1)}%`;
 }
 
-function makeComparison(toggle, character, playerPoints, className) {
-  const disclosure = element('details', className);
+function makeComparison(toggle, character, playerPoints, shared) {
+  const disclosure = element('details');
   disclosure.append(toggle);
   disclosure.addEventListener('toggle', () => {
     if (!disclosure.open || disclosure.children.length > 1) return;
     const panel = element('div', 'comparison');
     const columns = element('div', 'comparison-heading');
-    columns.append(element('span', '', 'Your answers'), element('span', '', character.name));
+    columns.append(element('span', '', shared ? 'Quiz taker' : 'Your answers'), element('span', '', character.name));
     panel.append(columns);
     const aligned = [];
     const different = [];
@@ -423,7 +431,10 @@ function makeComparison(toggle, character, playerPoints, className) {
       const group = Math.abs(person - (level - 1) * 9) <= 9 ? aligned : different;
       group.push(row);
     });
-    for (const [heading, rows] of [['Where you line up', aligned], ['Where you differ', different]]) {
+    for (const [heading, rows] of [
+      [shared ? 'Traits that line up' : 'Where you line up', aligned],
+      [shared ? 'Traits that differ' : 'Where you differ', different]
+    ]) {
       const group = element('div', 'comparison-group');
       group.append(element('h3', '', heading));
       if (rows.length) {
@@ -440,18 +451,24 @@ function makeComparison(toggle, character, playerPoints, className) {
   return disclosure;
 }
 
-function renderReport(playerPoints) {
+function renderReport(playerPoints, shared = false) {
+  resultPoints = playerPoints;
+  currentRanking = calculateRanking(playerPoints);
+  byId('share-status').textContent = '';
+  byId('share-link').hidden = true;
+  byId('retake').textContent = shared ? 'Take the quiz' : 'Retake quiz';
   const { character, percent } = currentRanking[0];
   const details = element('div');
   const name = element('h2', '', character.name);
   name.id = 'winner-name';
   name.tabIndex = -1;
-  const summary = character.bio || 'Your answers were closest to this character’s personality profile.';
+  const summary = character.bio || 'Closest personality profile in the quiz.';
   details.append(element('p', 'eyebrow', 'Closest match'), name,
     element('strong', 'score', `${formatPercent(percent)} match`), element('p', '', summary));
-  const winnerToggle = element('summary', 'winner-toggle', 'Compare your traits');
-  byId('winner').replaceChildren(portrait(character), details,
-    makeComparison(winnerToggle, character, playerPoints, 'winner-comparison'));
+  const winnerToggle = element('summary', 'winner-toggle', shared ? 'Compare traits' : 'Compare your traits');
+  const comparison = makeComparison(winnerToggle, character, playerPoints, shared);
+  comparison.className = 'winner-comparison';
+  byId('winner').replaceChildren(portrait(character), details, comparison);
   const rows = currentRanking.map(({ character, percent }, index) => {
     const item = element('li', 'rank-item');
     const toggle = element('summary', 'rank-row');
@@ -464,7 +481,7 @@ function renderReport(playerPoints) {
     label.append(bar);
     toggle.append(element('span', 'rank-num', String(index + 1)), portrait(character, { thumbnail: true, lazy: true }),
       label, element('strong', '', formatPercent(percent)));
-    item.append(makeComparison(toggle, character, playerPoints));
+    item.append(makeComparison(toggle, character, playerPoints, shared));
     return item;
   });
   byId('ranking').replaceChildren(...rows);
@@ -494,10 +511,10 @@ function settleReel() {
 }
 
 function revealMatch() {
-  const playerPoints = getPlayerPoints();
-  currentRanking = calculateRanking(playerPoints);
-  renderReport(playerPoints);
+  renderReport(getPlayerPoints());
   report.hidden = true;
+  reelWindow.hidden = false;
+  byId('result-title').textContent = 'The portrait reel';
   byId('spinning').hidden = false;
   const tiles = roster.map(makeTile);
   winnerTile = makeTile(currentRanking[0].character);
@@ -515,12 +532,63 @@ function revealMatch() {
   reelAnimation.onfinish = settleReel;
 }
 
+function readSharedPoints() {
+  // Version 1 stores the nine trait totals (0–9), without the individual answers.
+  const match = location.hash.match(/^#results-v1-([0-9]{9})$/);
+  return match ? Array.from(match[1], (total) => Number(total) * 4) : null;
+}
+
+function openSharedResults() {
+  const playerPoints = readSharedPoints();
+  if (!playerPoints) return;
+  if (reelAnimation) {
+    reelAnimation.cancel();
+    reelAnimation = null;
+  }
+  winnerTile = null;
+  renderReport(playerPoints, true);
+  reelWindow.hidden = true;
+  byId('spinning').hidden = true;
+  byId('result-title').textContent = 'Shared quiz results';
+  report.hidden = false;
+  show(result, 'result-title');
+}
+
+async function shareResults() {
+  const url = new URL(location.pathname, location.href);
+  url.hash = 'results-v1-' + resultPoints.map((points) => points / 4).join('');
+  const status = byId('share-status');
+  status.textContent = '';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Grand Line Quiz results', url: url.href });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(url.href);
+      status.textContent = 'Results link copied.';
+      return;
+    } catch {}
+  }
+  const link = byId('share-link');
+  link.value = url.href;
+  link.hidden = false;
+  link.focus();
+  link.select();
+  status.textContent = 'Copy this link to share the results.';
+}
+
 byId('start').addEventListener('click', () => {
   startQuiz();
   // Warm the portrait cache while the player answers the quiz.
   reel.replaceChildren(...roster.map(makeTile));
 });
 byId('retake').addEventListener('click', startQuiz);
+byId('share').addEventListener('click', shareResults);
 byId('skip').addEventListener('click', settleReel);
 byId('back').addEventListener('click', () => {
   if (questionIndex > 0) {
@@ -541,6 +609,8 @@ byId('next').addEventListener('click', () => {
 window.addEventListener('resize', () => {
   if (!result.hidden && winnerTile && !report.hidden) reel.style.transform = centerTile(winnerTile);
 });
+window.addEventListener('hashchange', openSharedResults);
+openSharedResults();
 </script>
 </body>
 </html>
